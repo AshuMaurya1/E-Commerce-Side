@@ -22,7 +22,11 @@ const EMPTY_CART = {
 export function CartProvider({ children }) {
   const { isAuthenticated, authReady } = useAuth();
   const toast = useToast();
+  // Extract stable callback references so that useCallback dependency arrays
+  // don't change on every render when the toast context object identity shifts.
   const showError = toast.error;
+  const showSuccess = toast.success;
+  const showInfo = toast.info;
   const [cart, setCart] = useState(EMPTY_CART);
   const [wishlist, setWishlist] = useState([]);
   const [cartLoading, setCartLoading] = useState(false);
@@ -61,14 +65,14 @@ export function CartProvider({ children }) {
       try {
         const updated = await cartService.addItem(productId, quantity);
         setCart(updated);
-        toast.success('Added to your cart');
+        showSuccess('Added to your cart');
         return true;
       } catch (err) {
-        toast.error(extractErrorMessage(err, 'Could not add item to cart'));
+        showError(extractErrorMessage(err, 'Could not add item to cart'));
         return false;
       }
     },
-    [toast]
+    [showSuccess, showError]
   );
 
   const updateQuantity = useCallback(
@@ -77,10 +81,10 @@ export function CartProvider({ children }) {
         const updated = await cartService.updateQuantity(productId, quantity);
         setCart(updated);
       } catch (err) {
-        toast.error(extractErrorMessage(err, 'Could not update quantity'));
+        showError(extractErrorMessage(err, 'Could not update quantity'));
       }
     },
-    [toast]
+    [showError]
   );
 
   const removeFromCart = useCallback(
@@ -88,12 +92,12 @@ export function CartProvider({ children }) {
       try {
         const updated = await cartService.removeItem(productId);
         setCart(updated);
-        toast.info('Removed item from cart');
+        showInfo('Removed item from cart');
       } catch (err) {
-        toast.error(extractErrorMessage(err, 'Could not remove item'));
+        showError(extractErrorMessage(err, 'Could not remove item'));
       }
     },
-    [toast]
+    [showInfo, showError]
   );
 
   const applyCoupon = useCallback(
@@ -114,7 +118,7 @@ export function CartProvider({ children }) {
   const toggleWishlist = useCallback(
     async (productId) => {
       if (!isAuthenticated) {
-        toast.info('Please sign in to save items to your wishlist');
+        showInfo('Please sign in to save items to your wishlist');
         return false;
       }
       const exists = wishlist.some((p) => p.id === productId);
@@ -123,14 +127,14 @@ export function CartProvider({ children }) {
           ? await wishlistService.remove(productId)
           : await wishlistService.add(productId);
         setWishlist(updated || []);
-        toast.success(exists ? 'Removed from wishlist' : 'Saved to wishlist');
+        showSuccess(exists ? 'Removed from wishlist' : 'Saved to wishlist');
         return true;
       } catch (err) {
-        toast.error(extractErrorMessage(err, 'Could not update wishlist'));
+        showError(extractErrorMessage(err, 'Could not update wishlist'));
         return false;
       }
     },
-    [isAuthenticated, wishlist, toast]
+    [isAuthenticated, wishlist, showInfo, showSuccess, showError]
   );
 
   const clearLocalCart = useCallback(() => {

@@ -1,5 +1,9 @@
 spring:
   datasource:
+    # H2 file-based database for local development (MySQL-compatible mode).
+    # H2 is included only in test scope in pom.xml, so for dev profile you need
+    # to run with the spring-boot:run goal which uses all compile+runtime deps,
+    # or add h2 as a provided dependency. The H2 jar is NOT bundled in the prod JAR.
     url: jdbc:h2:file:./data/shopsphere_dev;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE
     username: sa
     password:
@@ -12,7 +16,10 @@ app:
   jwt:
     secret: ${JWT_SECRET:shopsphere-local-dev-secret-key-at-least-32-bytes-long-2026}
   cookie:
+    # HTTP in local dev — Secure cookies would be rejected by the browser
     secure: ${COOKIE_SECURE:false}
+    # Lax allows the refresh-token cookie to be sent on same-site navigations
+    same-site: ${COOKIE_SAME_SITE:Lax}
   seed:
     admin-email: ${APP_SEED_ADMIN_EMAIL:}
     admin-password: ${APP_SEED_ADMIN_PASSWORD:}

@@ -39,17 +39,36 @@ public class AdminSeeder implements ApplicationRunner {
         }
 
         String normalized = email.trim().toLowerCase();
+        boolean exists = userRepository.existsByEmailIgnoreCase(normalized);
         User admin = userRepository.findByEmailIgnoreCase(normalized).orElseGet(User::new);
 
         if (admin.getId() == null) {
+            // New admin account — set all fields including password
             admin.setFullName("Ashu Singh Admin");
+            admin.setEmail(normalized);
+            admin.setPasswordHash(passwordEncoder.encode(password));
+            admin.setRole(Role.ADMIN);
+            admin.setActive(true);
+            userRepository.save(admin);
+            log.info("Created administrator account: {}", normalized);
+        } else {
+            // Existing admin — only sync role and active status,
+            // do NOT overwrite a manually-changed password.
+            boolean changed = false;
+            if (admin.getRole() != Role.ADMIN) {
+                admin.setRole(Role.ADMIN);
+                changed = true;
+            }
+            if (!admin.isActive()) {
+                admin.setActive(true);
+                changed = true;
+            }
+            if (changed) {
+                userRepository.save(admin);
+                log.info("Updated administrator account role/status: {}", normalized);
+            } else {
+                log.debug("Administrator account already up-to-date: {}", normalized);
+            }
         }
-        admin.setEmail(normalized);
-        admin.setPasswordHash(passwordEncoder.encode(password));
-        admin.setRole(Role.ADMIN);
-        admin.setActive(true);
-        userRepository.save(admin);
-
-        log.info("Synchronized controlled administrator account: {}", normalized);
     }
 }

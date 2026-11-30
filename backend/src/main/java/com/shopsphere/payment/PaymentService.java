@@ -123,6 +123,17 @@ public class PaymentService {
             throw new ForbiddenException("You do not have access to this order");
         }
 
+        // In simulation mode, /verify should not be called — use /simulate-success instead.
+        if (!appProperties.getRazorpay().isConfigured()) {
+            if (appProperties.getPayment().isSimulationEnabled()) {
+                throw new BadRequestException(
+                        "Payment is running in simulation mode. Use the simulate-success endpoint instead of verify.");
+            }
+            throw new BadRequestException(
+                    "Razorpay is not configured. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET "
+                            + "in your environment, or enable APP_PAYMENT_SIMULATION_ENABLED=true for local testing.");
+        }
+
         String secret = appProperties.getRazorpay().getKeySecret();
         if (secret == null || secret.isBlank()) {
             throw new BadRequestException("Razorpay verification secret is not configured");

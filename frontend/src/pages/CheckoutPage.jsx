@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, CreditCard, MapPin, Plus, ShieldCheck, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +29,11 @@ export function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const directItem = location.state?.directItem || null;
+
+  // Stable references so useEffect deps don't change on every render
+  const toastError = toast.error;
+  const toastSuccess = toast.success;
+  const toastInfo = toast.info;
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
@@ -71,13 +76,15 @@ export function CheckoutPage() {
           setShowNewAddress(true);
         }
       } catch (err) {
-        toast.error(extractErrorMessage(err));
+        toastError(extractErrorMessage(err));
       } finally {
         if (active) setLoading(false);
       }
     }
     load();
-  }, [toast]);
+    return () => { active = false; };
+    // toastError is a stable useCallback ref from ToastContext
+  }, [toastError]);
 
   const handleSaveAddress = async (e) => {
     e.preventDefault();

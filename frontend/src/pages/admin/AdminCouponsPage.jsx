@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { useToast } from '../../context/ToastContext';
@@ -24,7 +24,7 @@ export function AdminCouponsPage() {
     active: true,
   });
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -36,12 +36,11 @@ export function AdminCouponsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [load]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -59,7 +58,7 @@ export function AdminCouponsPage() {
       });
       toast.success('Coupon created');
       setModalOpen(false);
-      load();
+      await load();
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
@@ -68,7 +67,7 @@ export function AdminCouponsPage() {
   const handleToggle = async (c) => {
     try {
       await adminService.toggleCouponStatus(c.id, !c.active);
-      load();
+      await load();
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
@@ -78,7 +77,7 @@ export function AdminCouponsPage() {
     try {
       await adminService.deleteCoupon(c.id);
       toast.info('Coupon deleted');
-      load();
+      await load();
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
