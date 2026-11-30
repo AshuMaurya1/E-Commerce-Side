@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://e-commerce-backend-d1gx.onrender.com/api/$1"
+      "destination": "https://e-commerce-backend-i1c1.onrender.com/api/$1"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
