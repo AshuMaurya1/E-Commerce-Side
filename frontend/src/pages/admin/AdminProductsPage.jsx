@@ -252,7 +252,7 @@ export function AdminProductsPage() {
             e.preventDefault();
             loadProducts(0);
           }}
-          className="flex gap-2 flex-1 min-w-[220px]"
+          className="flex gap-2 flex-1 min-w-55"
         >
           <input
             type="search"
