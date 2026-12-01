@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../utils/format';
+import { authService } from '../services/authService';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -17,6 +18,24 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetSubmitting, setResetSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!resetOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setResetOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [resetOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,9 +61,28 @@ export function LoginPage() {
     }
   };
 
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(resetPassword)) {
+      toast.error('Password must be 8+ characters with uppercase, lowercase, and a number');
+      return;
+    }
+    setResetSubmitting(true);
+    try {
+      await authService.resetPassword({ email: resetEmail.trim(), newPassword: resetPassword });
+      toast.success('Password reset successfully');
+      setPassword(resetPassword);
+      setResetOpen(false);
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Password reset failed'));
+    } finally {
+      setResetSubmitting(false);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
-      <div className="rounded-sm border border-zinc-200 bg-white p-7 sm:p-8">
+    <div className="mx-auto w-full max-w-md px-3 py-8 sm:px-4 sm:py-14 lg:py-20">
+      <div className="rounded-sm border border-zinc-200 bg-white p-5 sm:p-7 lg:p-8">
         <h1 className="text-xl font-semibold tracking-tight text-navy">Sign in to ShopSphere</h1>
         <p className="mt-1 text-sm text-zinc-600">
           Access your orders, saved addresses, and wishlist.
@@ -97,6 +135,16 @@ export function LoginPage() {
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setResetEmail(email);
+                setResetOpen(true);
+              }}
+              className="mt-2 ml-auto block text-xs font-medium text-emerald-700 hover:underline"
+            >
+              Forgot password?
+            </button>
           </div>
 
           <button
@@ -115,6 +163,34 @@ export function LoginPage() {
           </Link>
         </p>
       </div>
+
+      {resetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setResetOpen(false); }}
+        >
+          <div className="my-8 w-full max-w-sm rounded-sm border border-zinc-200 bg-white p-5 sm:p-6">
+            <div className="mb-4 border-b border-zinc-100 pb-3">
+              <h2 className="text-base font-semibold text-navy">Reset password</h2>
+              <p className="mt-1 text-xs text-zinc-500">Enter your account email and choose a new password.</p>
+            </div>
+            <form onSubmit={handleResetPassword} className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Email address</label>
+                <input type="email" required value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">New password</label>
+                <input type="password" required value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} placeholder="A-Z, a-z, number, 8+ chars" className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setResetOpen(false)} className="rounded-sm border border-zinc-300 px-3 py-1.5 text-sm">Cancel</button>
+                <button type="submit" disabled={resetSubmitting} className="rounded-sm bg-navy px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50">{resetSubmitting ? 'Resetting...' : 'Reset password'}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

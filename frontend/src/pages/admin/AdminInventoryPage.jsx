@@ -14,6 +14,7 @@ export function AdminInventoryPage() {
   const [error, setError] = useState('');
   const [adjustForm, setAdjustForm] = useState({ productId: '', quantityDelta: '10', note: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [productSearch, setProductSearch] = useState('');
 
   const loadAll = async (logPage = 0) => {
     setError('');
@@ -40,6 +41,12 @@ export function AdminInventoryPage() {
     loadAll(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const filteredProducts = allProducts.filter((product) => {
+    const query = productSearch.trim().toLowerCase();
+    if (!query) return true;
+    return product.name.toLowerCase().includes(query) || product.sku.toLowerCase().includes(query);
+  });
 
   const handleAdjust = async (e) => {
     e.preventDefault();
@@ -79,6 +86,13 @@ export function AdminInventoryPage() {
             Adjust Product Stock
           </h2>
           <div>
+            <label className="block text-xs font-medium text-zinc-700 mb-1">Search Product</label>
+            <input
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              placeholder="Name or SKU"
+              className="mb-2 w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm focus:border-navy focus:outline-none"
+            />
             <label className="block text-xs font-medium text-zinc-700 mb-1">Product</label>
             <select
               required
@@ -86,7 +100,7 @@ export function AdminInventoryPage() {
               onChange={(e) => setAdjustForm({ ...adjustForm, productId: e.target.value })}
               className="w-full rounded-sm border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-navy focus:outline-none"
             >
-              {allProducts.map((p) => (
+              {filteredProducts.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.sku}) — Current: {p.stockQuantity}
                 </option>
@@ -104,6 +118,28 @@ export function AdminInventoryPage() {
               onChange={(e) => setAdjustForm({ ...adjustForm, quantityDelta: e.target.value })}
               className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm focus:border-navy focus:outline-none"
             />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[10, 25, 50].map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  onClick={() => setAdjustForm((current) => ({ ...current, quantityDelta: String(amount) }))}
+                  className="rounded-sm border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+                >
+                  +{amount}
+                </button>
+              ))}
+              {[-1, -5].map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  onClick={() => setAdjustForm((current) => ({ ...current, quantityDelta: String(amount) }))}
+                  className="rounded-sm border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700"
+                >
+                  {amount}
+                </button>
+              ))}
+            </div>
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-700 mb-1">Reason / Note</label>

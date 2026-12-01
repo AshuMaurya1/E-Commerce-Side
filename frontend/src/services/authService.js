@@ -16,6 +16,11 @@ export const authService = {
     return res.data?.data ?? null;
   },
 
+  async resetPassword(payload) {
+    const res = await api.post('/auth/reset-password', payload);
+    return res.data;
+  },
+
   async logout() {
     await api.post('/auth/logout');
   },

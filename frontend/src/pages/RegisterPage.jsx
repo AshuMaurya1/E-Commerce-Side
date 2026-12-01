@@ -60,8 +60,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
-      <div className="rounded-sm border border-zinc-200 bg-white p-7 sm:p-8">
+    <div className="mx-auto w-full max-w-lg px-3 py-8 sm:px-4 sm:py-12 lg:py-16">
+      <div className="rounded-sm border border-zinc-200 bg-white p-5 sm:p-7 lg:p-8">
         <h1 className="text-xl font-semibold tracking-tight text-navy">Create your account</h1>
         <p className="mt-1 text-sm text-zinc-600">
           Join ShopSphere to save items and track orders.
