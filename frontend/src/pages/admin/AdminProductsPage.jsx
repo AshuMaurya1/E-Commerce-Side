@@ -87,6 +87,20 @@ export function AdminProductsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryId, lowStockOnly]);
 
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [modalOpen]);
+
   const openCreate = () => {
     setEditingId(null);
     setForm({
@@ -387,8 +401,16 @@ export function AdminProductsPage() {
 
       {/* Product Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="my-8 w-full max-w-2xl rounded-sm border border-zinc-200 bg-white p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div
+            className="my-2 w-full max-w-2xl max-h-[calc(100vh-1rem)] overflow-y-auto rounded-sm border border-zinc-200 bg-white p-4 sm:my-6 sm:max-h-[calc(100vh-3rem)] sm:p-6"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
               <h2 className="text-lg font-semibold text-navy">
                 {editingId ? 'Edit Product' : 'Add New Product'}

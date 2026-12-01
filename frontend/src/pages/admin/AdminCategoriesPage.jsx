@@ -34,6 +34,20 @@ export function AdminCategoriesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [modalOpen]);
+
   const openCreate = () => {
     setEditing(null);
     setForm({ name: '', description: '', imageUrl: '', displayOrder: 0, active: true });
@@ -185,8 +199,14 @@ export function AdminCategoriesPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-sm border border-zinc-200 bg-white p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
+        >
+          <div
+            className="my-2 max-h-[calc(100vh-1rem)] w-full max-w-md overflow-y-auto rounded-sm border border-zinc-200 bg-white p-4 sm:my-0 sm:max-h-[calc(100vh-2rem)] sm:p-6"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
               <h2 className="text-base font-semibold text-navy">
                 {editing ? 'Edit Category' : 'New Category'}
