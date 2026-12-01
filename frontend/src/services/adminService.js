@@ -117,10 +117,6 @@ export const adminService = {
     const res = await api.get(`/admin/customers/${customerId}/orders`, { params: { page, size: 10 } });
     return res.data.data;
   },
-  async deleteAllCustomers() {
-    const res = await api.delete('/admin/customers');
-    return res.data.data;
-  },
   async toggleCustomerStatus(customerId, active) {
     const res = await api.patch(`/admin/customers/${customerId}/status`, { active });
     return res.data.data;
