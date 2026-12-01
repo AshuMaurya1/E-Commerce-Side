@@ -17,6 +17,7 @@ export function AdminCustomersPage() {
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [customerOrders, setCustomerOrders] = useState({ items: [], page: 0, totalPages: 0 });
+  const [clearing, setClearing] = useState(false);
 
   const loadCustomers = async (page = 0) => {
     setLoading(true);
@@ -56,11 +57,36 @@ export function AdminCustomersPage() {
     }
   };
 
+  const handleClearCustomers = async () => {
+    if (!window.confirm('Delete all customer accounts and their orders, carts, addresses, reviews, wishlist items, and sessions? The admin account will be preserved.')) return;
+    setClearing(true);
+    try {
+      const result = await adminService.deleteAllCustomers();
+      toast.success(`${result.deletedCustomers || 0} customer account(s) deleted`);
+      setSelectedCustomer(null);
+      loadCustomers(0);
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Could not clear customer data'));
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-navy">Customers</h1>
-        <p className="text-sm text-zinc-500">Search customer accounts, inspect order history, or manage access.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-navy">Customers</h1>
+          <p className="text-sm text-zinc-500">Search customer accounts, inspect order history, or manage access.</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleClearCustomers}
+          disabled={clearing || data.items.length === 0}
+          className="self-start rounded-sm border border-red-300 bg-red-50 px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+        >
+          {clearing ? 'Clearing...' : 'Clear All Customers'}
+        </button>
       </div>
 
       <form
