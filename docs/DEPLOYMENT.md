@@ -33,7 +33,7 @@ The repository includes `render.yaml`, which can be imported as a Render Bluepri
 1. Import the Git repository into Vercel.
 2. Set the Vercel Root Directory to `frontend`.
 3. Use `npm install` as the install command, `npm run build` as the build command, and `dist` as the output directory. The root `vercel.json` uses these paths relative to the frontend project directory.
-4. The `vercel.json` rewrites `/api/*` to `https://e-commerce-backend-i1c1.onrender.com` by default. Update that hostname to match your Render service.
+4. The `vercel.json` rewrites `/api/*` to `https://e-commerce-backend-eoxd.onrender.com`. Update that hostname if your Render service URL changes.
 5. Optionally set `VITE_RAZORPAY_KEY_ID` to the public Razorpay key ID.
 6. Deploy the project.
 

@@ -10,7 +10,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: FRONTEND_URL
-        value: https://shopsphere-three-plum.vercel.app
+        value: https://e-commerce-side-three.vercel.app
       - key: COOKIE_SECURE
         value: true
       - key: COOKIE_SAME_SITE
