@@ -134,9 +134,9 @@ export function Navbar() {
               aria-label="Wishlist"
               className="relative hidden sm:inline-flex items-center justify-center rounded-sm p-2 text-zinc-700 hover:bg-surface hover:text-navy transition-colors"
             >
-              <Heart className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <Heart className="h-4.5 w-4.5" strokeWidth={1.75} />
               {wishlist.length > 0 && (
-                <span className="tabular-nums absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-zinc-800 px-1 text-[10px] font-medium text-white">
+                <span className="tabular-nums absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-800 px-1 text-[10px] font-medium text-white">
                   {wishlist.length}
                 </span>
               )}
@@ -147,9 +147,9 @@ export function Navbar() {
               aria-label="Shopping Cart"
               className="relative inline-flex items-center justify-center rounded-sm p-2 text-zinc-700 hover:bg-surface hover:text-navy transition-colors"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <ShoppingBag className="h-4.5 w-4.5" strokeWidth={1.75} />
               {cartCount > 0 && (
-                <span className="tabular-nums absolute right-0.5 top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-emerald-700 px-1 text-[10px] font-medium text-white">
+                <span className="tabular-nums absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[10px] font-medium text-white">
                   {cartCount}
                 </span>
               )}
@@ -165,7 +165,7 @@ export function Navbar() {
                   className="inline-flex items-center gap-2 rounded-sm border border-zinc-200 bg-white px-3 py-1.5 text-[13px] font-medium text-zinc-800 hover:border-zinc-300"
                 >
                   <User className="h-3.5 w-3.5 text-zinc-500" />
-                  <span className="max-w-[110px] truncate">{user?.fullName?.split(' ')[0]}</span>
+                  <span className="max-w-27.5 truncate">{user?.fullName?.split(' ')[0]}</span>
                 </button>
 
                 {accountMenuOpen && (

@@ -41,7 +41,7 @@ export function ProductCard({ product }) {
   return (
     <article className="group flex flex-col justify-between">
       <div>
-        <div className="relative aspect-[4/5] bg-surface overflow-hidden rounded-sm border border-zinc-200/80">
+        <div className="relative aspect-4/5 bg-surface overflow-hidden rounded-sm border border-zinc-200/80">
           <Link to={`/products/${product.slug}`} className="block h-full w-full">
             {product.primaryImageUrl ? (
               <img

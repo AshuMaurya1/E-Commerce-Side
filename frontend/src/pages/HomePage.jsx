@@ -78,7 +78,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="aspect-[16/10] overflow-hidden rounded-sm bg-surface">
+              <div className="aspect-16/10 overflow-hidden rounded-sm bg-surface">
                 <img
                   src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=80"
                   alt="Curated workspace and audio essentials"
@@ -130,7 +130,7 @@ export function HomePage() {
                   to={`/products?category=${encodeURIComponent(cat.slug)}`}
                   className="group block"
                 >
-                  <div className="aspect-[4/3] rounded-sm bg-surface overflow-hidden border border-zinc-200/70">
+                  <div className="aspect-4/3 rounded-sm bg-surface overflow-hidden border border-zinc-200/70">
                     {cat.imageUrl ? (
                       <img
                         src={cat.imageUrl}
