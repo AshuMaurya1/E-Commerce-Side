@@ -40,6 +40,7 @@ export function AdminProductsPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [creatingCategory, setCreatingCategory] = useState(false);
 
@@ -137,16 +138,37 @@ export function AdminProductsPage() {
   };
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const unsupported = files.find((file) => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
+    if (unsupported) {
+      toast.error('Only JPEG, PNG, and WebP images are supported');
+      e.target.value = '';
+      return;
+    }
+    const oversized = files.find((file) => file.size > 5 * 1024 * 1024);
+    if (oversized) {
+      toast.error('Each image must be 5 MB or smaller');
+      e.target.value = '';
+      return;
+    }
+
     setUploading(true);
+    setUploadProgress(0);
     try {
-      const res = await adminService.uploadImage(file);
+      const urls = await Promise.all(
+        files.map((file, index) =>
+          adminService.uploadImage(file).catch((err) => {
+            throw err;
+          })
+        )
+      );
       setForm((prev) => ({
         ...prev,
-        imageUrls: [...prev.imageUrls.filter((u) => u.trim() !== ''), res.url],
+        imageUrls: [...prev.imageUrls.filter((u) => u.trim() !== ''), ...urls.map((res) => res.url)],
       }));
-      toast.success(`Uploaded via ${res.storageProvider}`);
+      setUploadProgress(100);
+      toast.success(`Uploaded ${urls.length} image(s)`);
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Image upload failed'));
     } finally {
@@ -240,6 +262,36 @@ export function AdminProductsPage() {
     } finally {
       setCreatingCategory(false);
     }
+  };
+
+  const moveImage = (index, direction) => {
+    if (index + direction < 0 || index + direction >= form.imageUrls.length) return;
+    const next = [...form.imageUrls];
+    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    setForm({ ...form, imageUrls: next });
+  };
+
+  const setPrimaryImage = (index) => {
+    if (index === 0) return;
+    const next = [...form.imageUrls];
+    const [selected] = next.splice(index, 1);
+    next.unshift(selected);
+    setForm({ ...form, imageUrls: next });
+  };
+
+  const removeImage = async (index) => {
+    const url = form.imageUrls[index];
+    if (editingId && url && !url.startsWith('blob:')) {
+      try {
+        const product = await adminService.getProduct(editingId);
+        const image = product.images?.find((item) => item.imageUrl === url);
+        if (image) await adminService.deleteProductImage(editingId, image.id);
+      } catch (err) {
+        toast.error(extractErrorMessage(err, 'Could not delete uploaded image'));
+      }
+    }
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+    setForm((prev) => ({ ...prev, imageUrls: prev.imageUrls.filter((_, i) => i !== index) }));
   };
 
   return (
@@ -564,7 +616,7 @@ export function AdminProductsPage() {
                   <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-emerald-700 hover:underline">
                     <Upload className="h-3.5 w-3.5" />
                     {uploading ? 'Uploading...' : 'Upload Image'}
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImageUpload} className="hidden" />
                   </label>
                 </div>
                 <div className="space-y-2">

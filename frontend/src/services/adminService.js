@@ -37,6 +37,35 @@ export const adminService = {
     });
     return res.data.data;
   },
+  async uploadProductImages(productId, files, onUploadProgress) {
+    const form = new FormData();
+    files.forEach((file) => form.append('files', file));
+    const res = await api.post(`/admin/products/${productId}/images`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress,
+    });
+    return res.data.data;
+  },
+  async replaceProductImage(productId, imageId, file, onUploadProgress) {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.put(`/admin/products/${productId}/images/${imageId}`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress,
+    });
+    return res.data.data;
+  },
+  async deleteProductImage(productId, imageId) {
+    await api.delete(`/admin/products/${productId}/images/${imageId}`);
+  },
+  async setPrimaryProductImage(productId, imageId) {
+    const res = await api.put(`/admin/products/${productId}/images/${imageId}/primary`);
+    return res.data.data;
+  },
+  async updateProductImageOrder(productId, imageIds) {
+    const res = await api.put(`/admin/products/${productId}/images/order`, imageIds);
+    return res.data.data;
+  },
   async getCategories() {
     const res = await api.get('/admin/categories');
     return res.data.data;

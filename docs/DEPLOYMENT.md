@@ -25,6 +25,8 @@
 - `APP_SEED_ADMIN_PASSWORD=<strong production admin password>`
 - `APP_PAYMENT_SIMULATION_ENABLED=false`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` for persistent image uploads
+- `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` for persistent ImageKit product uploads
+- `APP_MAX_IMAGE_SIZE_MB=5`, `APP_MAX_IMAGE_REQUEST_SIZE_MB=25`
 
 The repository includes `render.yaml`, which can be imported as a Render Blueprint. Secret database and frontend values must still be entered in Render.
 

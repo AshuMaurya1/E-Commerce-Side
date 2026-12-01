@@ -4,6 +4,7 @@ import { Heart, Plus, Star } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { imagekitTransform, getImageFallback } from '../utils/image';
 
 export function ProductCard({ product }) {
   const { isAuthenticated } = useAuth();
@@ -44,9 +45,10 @@ export function ProductCard({ product }) {
           <Link to={`/products/${product.slug}`} className="block h-full w-full">
             {product.primaryImageUrl ? (
               <img
-                src={product.primaryImageUrl}
+                src={imagekitTransform(product.primaryImageUrl, 720, 900)}
                 alt={product.name}
                 loading="lazy"
+                onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }}
                 className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-95"
               />
             ) : (

@@ -9,6 +9,7 @@ import { extractErrorMessage, formatCurrency, formatDate } from '../utils/format
 import { ProductCard } from '../components/ProductCard';
 import { PageSpinner } from '../components/Skeletons';
 import { ErrorState } from '../components/ErrorState';
+import { imagekitTransform, getImageFallback } from '../utils/image';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
@@ -165,9 +166,10 @@ export function ProductDetailPage() {
             <div className="aspect-[4/3] overflow-hidden rounded-sm border border-zinc-200 bg-surface">
               {activeImage.imageUrl ? (
                 <img
-                  src={activeImage.imageUrl}
+                  src={imagekitTransform(activeImage.imageUrl, 1200, 900)}
                   alt={activeImage.altText || product.name}
                   className="h-full w-full object-cover"
+                  onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }}
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-sm text-zinc-400">
@@ -186,7 +188,7 @@ export function ProductDetailPage() {
                       idx === selectedImage ? 'border-navy ring-1 ring-navy' : 'border-zinc-200 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <img src={img.imageUrl} alt={img.altText || product.name} className="h-full w-full object-cover" />
+                    <img src={imagekitTransform(img.imageUrl, 200, 200)} loading="lazy" onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }} alt={img.altText || product.name} className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
