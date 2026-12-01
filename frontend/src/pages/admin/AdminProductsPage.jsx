@@ -40,6 +40,8 @@ export function AdminProductsPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [creatingCategory, setCreatingCategory] = useState(false);
 
   const loadProducts = async (page = 0) => {
     setLoading(true);
@@ -62,14 +64,22 @@ export function AdminProductsPage() {
     }
   };
 
+  const loadCategories = async () => {
+    try {
+      setCategories(await adminService.getCategories());
+    } catch (err) {
+      try {
+        setCategories(await catalogService.getCategories());
+      } catch {
+        setCategories([]);
+        toast.error(extractErrorMessage(err, 'Could not load categories.'));
+      }
+    }
+  };
+
   useEffect(() => {
-    catalogService.getCategories()
-      .then(setCategories)
-      .catch(() => {
-        adminService.getCategories()
-          .then(setCategories)
-          .catch(() => setCategories([]));
-      });
+    loadCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -185,6 +195,36 @@ export function AdminProductsPage() {
       loadProducts(products.page);
     } catch (err) {
       toast.error(extractErrorMessage(err));
+    }
+  };
+
+  const handleCreateCategory = async () => {
+    const name = newCategoryName.trim();
+    if (name.length < 2) {
+      toast.error('Category name must be at least 2 characters');
+      return;
+    }
+
+    setCreatingCategory(true);
+    try {
+      const created = await adminService.createCategory({
+        name,
+        description: null,
+        imageUrl: null,
+        displayOrder: categories.length,
+        active: true,
+      });
+      const updated = [...categories, created].sort((a, b) =>
+        a.displayOrder - b.displayOrder || a.name.localeCompare(b.name)
+      );
+      setCategories(updated);
+      setForm((prev) => ({ ...prev, categoryId: String(created.id) }));
+      setNewCategoryName('');
+      toast.success(`Category "${created.name}" created`);
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Could not create category'));
+    } finally {
+      setCreatingCategory(false);
     }
   };
 
@@ -384,6 +424,33 @@ export function AdminProductsPage() {
                       </option>
                     ))}
                   </select>
+                  {categories.length === 0 && (
+                    <p className="mt-1 text-[11px] text-amber-700">
+                      No categories available. Create one below.
+                    </p>
+                  )}
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleCreateCategory();
+                        }
+                      }}
+                      placeholder="New category name"
+                      className="min-w-0 flex-1 rounded-sm border border-zinc-300 px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCreateCategory}
+                      disabled={creatingCategory}
+                      className="shrink-0 rounded-sm border border-navy px-2.5 py-1.5 text-xs font-medium text-navy hover:bg-navy hover:text-white disabled:opacity-50"
+                    >
+                      {creatingCategory ? 'Creating...' : '+ Add'}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-zinc-700 mb-1">SKU *</label>
