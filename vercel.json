@@ -4,6 +4,10 @@
   "framework": "vite",
   "installCommand": "npm install",
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://e-commerce-backend-b3qf.onrender.com/api/$1"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
