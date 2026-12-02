@@ -1,6 +1,32 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+export function resolveApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return '';
+  }
+  if (trimmed === '/api/v1' || trimmed.endsWith('/api/v1')) {
+    return trimmed;
+  }
+  return `${trimmed}/api/v1`;
+}
+
+export function buildApiBaseUrl({
+  viteApiUrl = import.meta.env.VITE_API_URL,
+  viteApiBaseUrl = import.meta.env.VITE_API_BASE_URL,
+  isProd = import.meta.env.PROD,
+} = {}) {
+  const configured = viteApiUrl || viteApiBaseUrl;
+  if (!configured) {
+    if (isProd) {
+      throw new Error('VITE_API_URL is not configured');
+    }
+    return '/api/v1';
+  }
+  return resolveApiBaseUrl(configured);
+}
+
+export const API_BASE_URL = buildApiBaseUrl();
 
 let accessToken = null;
 let refreshPromise = null;
@@ -40,7 +66,7 @@ api.interceptors.response.use(
       original?.url?.includes('/auth/refresh') ||
       original?.url?.includes('/auth/logout');
 
-    if (error.response?.status === 401 && !original._retry && !isAuthEndpoint) {
+    if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint) {
       original._retry = true;
       try {
         if (!refreshPromise) {
@@ -60,6 +86,8 @@ api.interceptors.response.use(
           original.headers.Authorization = `Bearer ${newToken}`;
           return api(original);
         }
+        setAccessToken(null);
+        if (onAuthFailure) onAuthFailure();
       } catch {
         setAccessToken(null);
         if (onAuthFailure) onAuthFailure();
