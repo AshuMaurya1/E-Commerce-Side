@@ -70,8 +70,10 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         if (!refreshPromise) {
-          refreshPromise = axios
-            .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+          // Keep refresh traffic on the shared client so the same base URL,
+          // credentials policy, and interceptor behavior apply to every API call.
+          refreshPromise = api
+            .post('/auth/refresh')
             .then((res) => {
               const newToken = res.data?.data?.accessToken || null;
               setAccessToken(newToken);
