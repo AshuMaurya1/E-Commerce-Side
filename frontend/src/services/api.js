@@ -21,7 +21,7 @@ export function buildApiBaseUrl({
     if (isProd) {
       throw new Error('VITE_API_URL is not configured');
     }
-    return '/api/v1';
+    return 'http://localhost:8080/api/v1';
   }
   return resolveApiBaseUrl(configured);
 }
@@ -47,6 +47,9 @@ export function setOnAuthFailure(handler) {
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 api.interceptors.request.use((config) => {
