@@ -32,7 +32,7 @@ const NAV_ITEMS = [
 ];
 
 export function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { user, isSuperAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -85,6 +85,15 @@ export function AdminLayout() {
       </div>
 
       <div className="border-t border-navy-800 p-3 space-y-0.5">
+        {isSuperAdmin && (
+          <Link
+            to="/superadmin"
+            className="flex items-center gap-3 rounded-sm px-3 py-2 text-[13px] text-emerald-300 hover:bg-navy-800"
+          >
+            <LayoutDashboard className="h-4 w-4" strokeWidth={1.75} />
+            SuperAdmin Console
+          </Link>
+        )}
         <Link
           to="/"
           className="flex items-center gap-3 rounded-sm px-3 py-2 text-[13px] text-zinc-300 hover:bg-navy-800"

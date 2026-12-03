@@ -49,7 +49,9 @@ export function LoginPage() {
     try {
       const user = await login({ email: email.trim(), password });
       toast.success(`Welcome back, ${user.fullName.split(' ')[0]}`);
-      if (user.role === 'ADMIN' && from === '/') {
+      if (user.role === 'SUPERADMIN' && from === '/') {
+        navigate('/superadmin', { replace: true });
+      } else if (user.role === 'ADMIN' && from === '/') {
         navigate('/admin', { replace: true });
       } else {
         navigate(from, { replace: true });

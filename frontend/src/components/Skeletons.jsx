@@ -11,7 +11,7 @@ export function PageSpinner() {
 export function ProductCardSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="aspect-[4/5] rounded-sm bg-zinc-200" />
+      <div className="aspect-4/5 rounded-sm bg-zinc-200" />
       <div className="pt-3 space-y-2">
         <div className="h-3 w-16 bg-zinc-200 rounded-sm" />
         <div className="h-4 w-4/5 bg-zinc-200 rounded-sm" />

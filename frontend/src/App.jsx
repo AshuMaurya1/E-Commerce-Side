@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
 import { StorefrontLayout } from './layouts/StorefrontLayout';
 import { AdminLayout } from './layouts/AdminLayout';
+import { SuperAdminLayout } from './layouts/SuperAdminLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 import { HomePage } from './pages/HomePage';
@@ -27,6 +28,8 @@ import { AdminCouponsPage } from './pages/admin/AdminCouponsPage';
 import { AdminReviewsPage } from './pages/admin/AdminReviewsPage';
 import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { SuperAdminDashboardPage } from './pages/superadmin/SuperAdminDashboardPage';
+import { SuperAdminAuditLogsPage } from './pages/superadmin/SuperAdminAuditLogsPage';
 
 export default function App() {
   return (
@@ -87,6 +90,19 @@ export default function App() {
               <Route path="reviews" element={<AdminReviewsPage />} />
               <Route path="analytics" element={<AdminAnalyticsPage />} />
               <Route path="settings" element={<AdminSettingsPage />} />
+            </Route>
+
+            {/* SuperAdmin Panel */}
+            <Route
+              path="/superadmin"
+              element={
+                <ProtectedRoute requireSuperAdmin>
+                  <SuperAdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<SuperAdminDashboardPage />} />
+              <Route path="audit-logs" element={<SuperAdminAuditLogsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

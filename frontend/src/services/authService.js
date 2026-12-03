@@ -1,27 +1,57 @@
+
 import { api } from './api';
+
+const handleError = (error) => {
+  const message =
+    error.response?.data?.message ||
+    error.message ||
+    'Something went wrong';
+
+  throw new Error(message);
+};
 
 export const authService = {
   async login(payload) {
-    const res = await api.post('/auth/login', payload);
-    return res.data.data;
+    try {
+      const res = await api.post('/auth/login', payload);
+      return res.data?.data ?? res.data;
+    } catch (error) {
+      handleError(error);
+    }
   },
 
   async register(payload) {
-    const res = await api.post('/auth/register', payload);
-    return res.data.data;
+    try {
+      const res = await api.post('/auth/register', payload);
+      return res.data?.data ?? res.data;
+    } catch (error) {
+      handleError(error);
+    }
   },
 
   async refresh() {
-    const res = await api.post('/auth/refresh');
-    return res.data?.data ?? null;
+    try {
+      const res = await api.post('/auth/refresh');
+      return res.data?.data ?? null;
+    } catch (error) {
+      handleError(error);
+    }
   },
 
   async resetPassword(payload) {
-    const res = await api.post('/auth/reset-password', payload);
-    return res.data;
+    try {
+      const res = await api.post('/auth/reset-password', payload);
+      return res.data;
+    } catch (error) {
+      handleError(error);
+    }
   },
 
   async logout() {
-    await api.post('/auth/logout');
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      handleError(error);
+    }
   },
 };
