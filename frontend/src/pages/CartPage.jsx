@@ -6,8 +6,10 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage, formatCurrency } from '../utils/format';
 import { EmptyState } from '../components/EmptyState';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function CartPage() {
+  usePageMeta({ title: 'Shopping Cart', noindex: true, canonicalPath: '/cart' });
   const { isAuthenticated } = useAuth();
   const { cart, cartLoading, updateQuantity, removeFromCart, applyCoupon, removeCoupon } = useCart();
   const toast = useToast();
@@ -205,7 +207,9 @@ export function CartPage() {
                   </div>
                 ) : (
                   <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                    <label htmlFor="cart-coupon-code" className="sr-only">Coupon code</label>
                     <input
+                      id="cart-coupon-code"
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}

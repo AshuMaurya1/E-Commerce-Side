@@ -77,6 +77,7 @@ export function AdminCustomersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by customer name or email..."
+          aria-label="Search customers by name or email"
           className="flex-1 rounded-sm border border-zinc-300 px-3 py-1.5 text-sm focus:border-navy focus:outline-none"
         />
         <button
@@ -151,15 +152,18 @@ export function AdminCustomersPage() {
       )}
 
       {selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-xl rounded-sm border border-zinc-200 bg-white p-6 space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedCustomer(null); }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="customer-orders-title" className="w-full max-w-xl rounded-sm border border-zinc-200 bg-white p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <h2 className="text-base font-semibold text-navy">{selectedCustomer.fullName}</h2>
+                <h2 id="customer-orders-title" className="text-base font-semibold text-navy">{selectedCustomer.fullName}</h2>
                 <p className="text-xs text-zinc-500">{selectedCustomer.email}</p>
               </div>
-              <button type="button" onClick={() => setSelectedCustomer(null)}>
-                <X className="h-5 w-5 text-zinc-500" />
+              <button type="button" onClick={() => setSelectedCustomer(null)} aria-label="Close customer orders dialog">
+                <X className="h-5 w-5 text-zinc-500" aria-hidden="true" />
               </button>
             </div>
             {customerOrders.items.length === 0 ? (

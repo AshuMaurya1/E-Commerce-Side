@@ -40,6 +40,7 @@ export function AdminAnalyticsPage() {
           <p className="text-sm text-zinc-500">Order volume, revenue trends, and product velocity.</p>
         </div>
         <select
+          aria-label="Analytics timeframe"
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
           className="rounded-sm border border-zinc-300 bg-white px-3 py-1.5 text-sm"

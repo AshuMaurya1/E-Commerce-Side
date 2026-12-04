@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { accountService, orderService } from '../services/orderService';
 import { extractErrorMessage, formatCurrency } from '../utils/format';
 import { PageSpinner } from '../components/Skeletons';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -23,6 +24,7 @@ function loadRazorpayScript() {
 }
 
 export function CheckoutPage() {
+  usePageMeta({ title: 'Checkout', noindex: true, canonicalPath: '/checkout' });
   const { user } = useAuth();
   const { cart, refreshCart, clearLocalCart } = useCart();
   const toast = useToast();
@@ -558,11 +560,11 @@ export function CheckoutPage() {
       </div>
 
       {simPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="sim-payment-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-w-md w-full rounded-sm border border-zinc-200 bg-white p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
               <div>
-                <h3 className="text-base font-semibold text-navy">Razorpay Test Checkout</h3>
+                <h3 id="sim-payment-title" className="text-base font-semibold text-navy">Razorpay Test Checkout</h3>
                 <p className="text-xs text-zinc-500">Local test simulation (keys not set in .env)</p>
               </div>
               <span className="rounded-sm bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-medium text-amber-800">

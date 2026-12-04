@@ -325,6 +325,7 @@ export function AdminProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name or SKU..."
+            aria-label="Search products by name or SKU"
             className="flex-1 rounded-sm border border-zinc-300 px-3 py-1.5 text-sm"
           />
           <button
@@ -338,6 +339,7 @@ export function AdminProductsPage() {
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
+          aria-label="Filter products by category"
           className="rounded-sm border border-zinc-300 bg-white px-3 py-1.5 text-sm"
         >
           <option value="">All Categories</option>
@@ -460,15 +462,18 @@ export function AdminProductsPage() {
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-modal-title"
             className="my-2 w-full max-w-2xl max-h-[calc(100vh-1rem)] overflow-y-auto rounded-sm border border-zinc-200 bg-white p-4 sm:my-6 sm:max-h-[calc(100vh-3rem)] sm:p-6"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
-              <h2 className="text-lg font-semibold text-navy">
+              <h2 id="product-modal-title" className="text-lg font-semibold text-navy">
                 {editingId ? 'Edit Product' : 'Add New Product'}
               </h2>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                <X className="h-5 w-5 text-zinc-500" />
+              <button type="button" onClick={() => setModalOpen(false)} aria-label="Close product dialog">
+                <X className="h-5 w-5 text-zinc-500" aria-hidden="true" />
               </button>
             </div>
 
@@ -624,6 +629,7 @@ export function AdminProductsPage() {
                     <div key={idx} className="flex gap-2">
                       <input
                         type="text"
+                        aria-label={`Product image URL ${idx + 1}`}
                         placeholder="https://..."
                         value={url}
                         onChange={(e) => {
@@ -636,15 +642,16 @@ export function AdminProductsPage() {
                       {form.imageUrls.length > 1 && (
                         <button
                           type="button"
+                          aria-label={`Remove image URL ${idx + 1}`}
                           onClick={() =>
                             setForm({
                               ...form,
                               imageUrls: form.imageUrls.filter((_, i) => i !== idx),
                             })
                           }
-                          className="text-zinc-400 hover:text-red-600 px-2"
+                          className="text-zinc-500 hover:text-red-600 px-2"
                         >
-                          <X className="h-4 w-4" />
+                          <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                       )}
                     </div>

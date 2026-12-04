@@ -5,8 +5,15 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../utils/format';
 import { authService } from '../services/authService';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function LoginPage() {
+  usePageMeta({
+    title: 'Sign in',
+    description: 'Sign in to your ShopSphere account.',
+    canonicalPath: '/login',
+    noindex: true,
+  });
   const { login } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -91,7 +98,7 @@ export function LoginPage() {
         </p>
 
         {error && (
-          <div className="mt-4 rounded-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <div role="alert" className="mt-4 rounded-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             {error}
           </div>
         )}
@@ -168,22 +175,25 @@ export function LoginPage() {
 
       {resetOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-password-title"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-4"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setResetOpen(false); }}
         >
           <div className="my-8 w-full max-w-sm rounded-sm border border-zinc-200 bg-white p-5 sm:p-6">
             <div className="mb-4 border-b border-zinc-100 pb-3">
-              <h2 className="text-base font-semibold text-navy">Reset password</h2>
-              <p className="mt-1 text-xs text-zinc-500">Enter your account email and choose a new password.</p>
+              <h2 id="reset-password-title" className="text-base font-semibold text-navy">Reset password</h2>
+              <p className="mt-1 text-xs text-zinc-600">Enter your account email and choose a new password.</p>
             </div>
             <form onSubmit={handleResetPassword} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-700">Email address</label>
-                <input type="email" required value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
+                <label htmlFor="reset-email" className="mb-1 block text-xs font-medium text-zinc-700">Email address</label>
+                <input id="reset-email" type="email" required value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-700">New password</label>
-                <input type="password" required value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} placeholder="A-Z, a-z, number, 8+ chars" className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
+                <label htmlFor="reset-new-password" className="mb-1 block text-xs font-medium text-zinc-700">New password</label>
+                <input id="reset-new-password" type="password" required value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} placeholder="A-Z, a-z, number, 8+ chars" className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm" />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setResetOpen(false)} className="rounded-sm border border-zinc-300 px-3 py-1.5 text-sm">Cancel</button>

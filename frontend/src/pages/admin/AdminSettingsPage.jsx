@@ -55,16 +55,18 @@ export function AdminSettingsPage() {
         <form onSubmit={handleSaveProfile} className="rounded-sm border border-zinc-200 bg-white p-6 space-y-4">
           <h2 className="text-sm font-semibold text-navy">Admin Account</h2>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Email</label>
+            <label htmlFor="admin-settings-email" className="block text-xs font-medium text-zinc-700 mb-1">Email</label>
             <input
+              id="admin-settings-email"
               disabled
               value={user?.email || ''}
-              className="w-full rounded-sm border border-zinc-200 bg-surface px-3 py-2 text-sm text-zinc-500"
+              className="w-full rounded-sm border border-zinc-200 bg-surface px-3 py-2 text-sm text-zinc-600"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Full Name</label>
+            <label htmlFor="admin-settings-fullname" className="block text-xs font-medium text-zinc-700 mb-1">Full Name</label>
             <input
+              id="admin-settings-fullname"
               required
               value={profile.fullName}
               onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
@@ -72,8 +74,9 @@ export function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Phone</label>
+            <label htmlFor="admin-settings-phone" className="block text-xs font-medium text-zinc-700 mb-1">Phone</label>
             <input
+              id="admin-settings-phone"
               value={profile.phone}
               onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
               className="w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm"
@@ -91,8 +94,9 @@ export function AdminSettingsPage() {
         <form onSubmit={handleChangePassword} className="rounded-sm border border-zinc-200 bg-white p-6 space-y-4">
           <h2 className="text-sm font-semibold text-navy">Update Password</h2>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Current Password</label>
+            <label htmlFor="admin-settings-current-pw" className="block text-xs font-medium text-zinc-700 mb-1">Current Password</label>
             <input
+              id="admin-settings-current-pw"
               type="password"
               required
               value={passwords.currentPassword}
@@ -101,8 +105,9 @@ export function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">New Password</label>
+            <label htmlFor="admin-settings-new-pw" className="block text-xs font-medium text-zinc-700 mb-1">New Password</label>
             <input
+              id="admin-settings-new-pw"
               type="password"
               required
               value={passwords.newPassword}

@@ -8,6 +8,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { Pagination } from '../components/Pagination';
 import { useDebounce } from '../hooks/useDebounce';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,6 +31,18 @@ export function ProductsPage() {
   const maxPrice = searchParams.get('maxPrice') || '';
   const page = Number(searchParams.get('page') || 0);
 
+  usePageMeta({
+    title: category ? `${category} Products` : 'Product Catalog',
+    description: 'Browse ShopSphere products by category, price range, availability, and rating.',
+    canonicalPath: category ? `/products?category=${encodeURIComponent(category)}` : '/products',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: category ? `${category} Products` : 'ShopSphere Product Catalog',
+      url: typeof window !== 'undefined' ? window.location.href : 'https://e-commerce-side-4l3j.vercel.app/products',
+    },
+  });
+
   const [searchInput, setSearchInput] = useState(urlSearch);
   const debouncedSearch = useDebounce(searchInput, 350);
 
@@ -50,24 +63,29 @@ export function ProductsPage() {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     async function fetchProducts() {
       setLoading(true);
       setError('');
       try {
-        const res = await catalogService.getProducts({
-          category: category || undefined,
-          search: urlSearch || undefined,
-          minPrice: minPrice || undefined,
-          maxPrice: maxPrice || undefined,
-          featured: featured ? true : undefined,
-          trending: trending ? true : undefined,
-          inStock: inStock ? true : undefined,
-          sort,
-          page,
-          size: 12,
-        });
+        const res = await catalogService.getProducts(
+          {
+            category: category || undefined,
+            search: urlSearch || undefined,
+            minPrice: minPrice || undefined,
+            maxPrice: maxPrice || undefined,
+            featured: featured ? true : undefined,
+            trending: trending ? true : undefined,
+            inStock: inStock ? true : undefined,
+            sort,
+            page,
+            size: 12,
+          },
+          { signal: controller.signal }
+        );
         if (active) setData(res);
-      } catch {
+      } catch (err) {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') return;
         if (active) setError('Failed to load products. Please try again.');
       } finally {
         if (active) setLoading(false);
@@ -76,6 +94,7 @@ export function ProductsPage() {
     fetchProducts();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [category, urlSearch, minPrice, maxPrice, featured, trending, inStock, sort, page, reloadTick]);
 
@@ -108,9 +127,9 @@ export function ProductsPage() {
   const filterPanel = (
     <div className="divide-y divide-zinc-200">
       <div className="pb-5">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-3">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-3">
           Categories
-        </h3>
+        </h2>
         <div className="space-y-1">
           <button
             type="button"
@@ -140,14 +159,15 @@ export function ProductsPage() {
       </div>
 
       <div className="py-5">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-3">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-3">
           Price Range (₹)
-        </h3>
+        </h2>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
             min="0"
             placeholder="Min"
+            aria-label="Minimum price"
             value={minPrice}
             onChange={(e) => updateParam('minPrice', e.target.value)}
             className="w-full rounded-sm border border-zinc-300 bg-white px-2.5 py-1.5 text-sm focus:border-navy focus:outline-none"
@@ -156,6 +176,7 @@ export function ProductsPage() {
             type="number"
             min="0"
             placeholder="Max"
+            aria-label="Maximum price"
             value={maxPrice}
             onChange={(e) => updateParam('maxPrice', e.target.value)}
             className="w-full rounded-sm border border-zinc-300 bg-white px-2.5 py-1.5 text-sm focus:border-navy focus:outline-none"
@@ -164,9 +185,9 @@ export function ProductsPage() {
       </div>
 
       <div className="py-5 space-y-2.5">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-2">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-900 mb-2">
           Availability &amp; Highlights
-        </h3>
+        </h2>
         <label className="flex items-center gap-2 text-[13px] text-zinc-700 cursor-pointer">
           <input
             type="checkbox"
@@ -225,6 +246,7 @@ export function ProductsPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Filter by keyword..."
+              aria-label="Filter products by keyword"
               className="w-full sm:w-52 rounded-sm border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:border-navy focus:outline-none"
             />
 
@@ -275,8 +297,8 @@ export function ProductsPage() {
           <div className="mb-6 rounded-sm border border-zinc-200 bg-warmwhite p-4 lg:hidden">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-semibold text-zinc-900">Filter Catalog</span>
-              <button type="button" onClick={() => setFiltersOpen(false)}>
-                <X className="h-4 w-4 text-zinc-500" />
+              <button type="button" aria-label="Close filters" onClick={() => setFiltersOpen(false)}>
+                <X aria-hidden="true" className="h-4 w-4 text-zinc-600" />
               </button>
             </div>
             {filterPanel}

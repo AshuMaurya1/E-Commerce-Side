@@ -11,8 +11,10 @@ import { OrderStatusBadge, PaymentStatusBadge } from '../components/OrderStatusB
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { Pagination } from '../components/Pagination';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function AccountPage() {
+  usePageMeta({ title: 'My Account', noindex: true, canonicalPath: '/account' });
   const { user, refreshProfile } = useAuth();
   const { wishlist } = useCart();
   const toast = useToast();

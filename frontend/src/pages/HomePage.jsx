@@ -5,8 +5,37 @@ import { catalogService } from '../services/catalogService';
 import { ProductCard } from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/Skeletons';
 import { ErrorState } from '../components/ErrorState';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { imagekitTransform } from '../utils/image';
+
+const HERO_IMAGE_BASE = 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop';
 
 export function HomePage() {
+  usePageMeta({
+    description:
+      'ShopSphere offers functional audio, minimalist lighting, heavyweight apparel, and weather-resistant carry essentials with verified checkout.',
+    canonicalPath: '/',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'ShopSphere',
+        url: typeof window !== 'undefined' ? window.location.origin : 'https://e-commerce-side-4l3j.vercel.app',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'ShopSphere',
+        url: typeof window !== 'undefined' ? window.location.origin : 'https://e-commerce-side-4l3j.vercel.app',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${typeof window !== 'undefined' ? window.location.origin : 'https://e-commerce-side-4l3j.vercel.app'}/products?search={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  });
+
   const [categories, setCategories] = useState([]);
   const [trending, setTrending] = useState([]);
   const [newArrivals, setNewArrivals] = useState([]);
@@ -80,7 +109,13 @@ export function HomePage() {
             <div className="lg:col-span-6">
               <div className="aspect-16/10 overflow-hidden rounded-sm bg-surface">
                 <img
-                  src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=80"
+                  src={`${HERO_IMAGE_BASE}&w=800&q=75`}
+                  srcSet={`${HERO_IMAGE_BASE}&w=480&q=75 480w, ${HERO_IMAGE_BASE}&w=800&q=75 800w, ${HERO_IMAGE_BASE}&w=1200&q=80 1200w`}
+                  sizes="(max-width: 1023px) 100vw, 50vw"
+                  width={1200}
+                  height={750}
+                  fetchPriority="high"
+                  decoding="async"
                   alt="Curated workspace and audio essentials"
                   className="h-full w-full object-cover"
                 />
@@ -133,13 +168,16 @@ export function HomePage() {
                   <div className="aspect-4/3 rounded-sm bg-surface overflow-hidden border border-zinc-200/70">
                     {cat.imageUrl ? (
                       <img
-                        src={cat.imageUrl}
+                        src={imagekitTransform(cat.imageUrl, 480, 360)}
                         alt={cat.name}
+                        width={480}
+                        height={360}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-90"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center text-xs text-zinc-400">
+                      <div className="h-full w-full flex items-center justify-center text-xs text-zinc-600">
                         {cat.name}
                       </div>
                     )}
@@ -148,7 +186,7 @@ export function HomePage() {
                     <h3 className="text-sm font-medium text-zinc-900 group-hover:text-navy truncate">
                       {cat.name}
                     </h3>
-                    <span className="tabular-nums text-xs text-zinc-500 shrink-0">{cat.productCount}</span>
+                    <span className="tabular-nums text-xs text-zinc-600 shrink-0">{cat.productCount}</span>
                   </div>
                 </Link>
               ))}
@@ -161,13 +199,13 @@ export function HomePage() {
           <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3 mb-6">
             <div>
               <h2 className="text-lg font-semibold tracking-tight text-navy">Trending Products</h2>
-              <p className="text-xs text-zinc-500 mt-0.5">Popular essentials across our catalog.</p>
+              <p className="text-xs text-zinc-600 mt-0.5">Popular essentials across our catalog.</p>
             </div>
             <Link
               to="/products?trending=true"
-              className="text-xs font-medium uppercase tracking-wider text-zinc-600 hover:text-navy"
+              className="text-xs font-medium uppercase tracking-wider text-zinc-700 hover:text-navy"
             >
-              See all &rarr;
+              See trending &rarr;
             </Link>
           </div>
           {loading ? (
@@ -187,9 +225,9 @@ export function HomePage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-400">
               Shop ShopSphere
             </p>
-            <h3 className="mt-1.5 text-xl font-semibold tracking-tight">
+            <h2 className="mt-1.5 text-xl font-semibold tracking-tight">
               Find considered essentials for everyday use.
-            </h3>
+            </h2>
             <p className="mt-1 text-sm text-zinc-300">
               Browse the current catalog and see live availability.
             </p>
@@ -207,11 +245,11 @@ export function HomePage() {
           <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3 mb-6">
             <div>
               <h2 className="text-lg font-semibold tracking-tight text-navy">New Arrivals</h2>
-              <p className="text-xs text-zinc-500 mt-0.5">Recently added products ready to ship.</p>
+              <p className="text-xs text-zinc-600 mt-0.5">Recently added products ready to ship.</p>
             </div>
             <Link
               to="/products?sort=newest"
-              className="text-xs font-medium uppercase tracking-wider text-zinc-600 hover:text-navy"
+              className="text-xs font-medium uppercase tracking-wider text-zinc-700 hover:text-navy"
             >
               Browse newest &rarr;
             </Link>
@@ -232,11 +270,11 @@ export function HomePage() {
           <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3 mb-6">
             <div>
               <h2 className="text-lg font-semibold tracking-tight text-navy">Best Selling</h2>
-              <p className="text-xs text-zinc-500 mt-0.5">Customer favorites backed by verified orders.</p>
+              <p className="text-xs text-zinc-600 mt-0.5">Customer favorites backed by verified orders.</p>
             </div>
             <Link
               to="/products?sort=popularity"
-              className="text-xs font-medium uppercase tracking-wider text-zinc-600 hover:text-navy"
+              className="text-xs font-medium uppercase tracking-wider text-zinc-700 hover:text-navy"
             >
               View best sellers &rarr;
             </Link>

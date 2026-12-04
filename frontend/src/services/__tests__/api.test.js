@@ -27,7 +27,7 @@ describe('API base URL resolution', () => {
     ).toThrow('VITE_API_URL is not configured');
   });
 
-  it('uses VITE_API_URL in production and falls back to /api/v1 in development', () => {
+  it('uses VITE_API_URL in production and falls back to http://localhost:8080/api/v1 in development', () => {
     expect(
       buildApiBaseUrl({
         viteApiUrl: 'https://e-commerce-backend-b3qf.onrender.com',
@@ -38,6 +38,6 @@ describe('API base URL resolution', () => {
 
     expect(
       buildApiBaseUrl({ viteApiUrl: '', viteApiBaseUrl: '', isProd: false })
-    ).toBe('/api/v1');
+    ).toBe('http://localhost:8080/api/v1');
   });
 });

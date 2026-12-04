@@ -86,15 +86,17 @@ export function AdminInventoryPage() {
             Adjust Product Stock
           </h2>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Search Product</label>
+            <label htmlFor="inventory-product-search" className="block text-xs font-medium text-zinc-700 mb-1">Search Product</label>
             <input
+              id="inventory-product-search"
               value={productSearch}
               onChange={(e) => setProductSearch(e.target.value)}
               placeholder="Name or SKU"
               className="mb-2 w-full rounded-sm border border-zinc-300 px-3 py-2 text-sm focus:border-navy focus:outline-none"
             />
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Product</label>
+            <label htmlFor="inventory-product-select" className="block text-xs font-medium text-zinc-700 mb-1">Product</label>
             <select
+              id="inventory-product-select"
               required
               value={adjustForm.productId}
               onChange={(e) => setAdjustForm({ ...adjustForm, productId: e.target.value })}
@@ -108,10 +110,11 @@ export function AdminInventoryPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">
+            <label htmlFor="inventory-qty-delta" className="block text-xs font-medium text-zinc-700 mb-1">
               Quantity Delta (positive to restock, negative to deduct)
             </label>
             <input
+              id="inventory-qty-delta"
               type="number"
               required
               value={adjustForm.quantityDelta}
@@ -142,8 +145,9 @@ export function AdminInventoryPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">Reason / Note</label>
+            <label htmlFor="inventory-adjust-note" className="block text-xs font-medium text-zinc-700 mb-1">Reason / Note</label>
             <input
+              id="inventory-adjust-note"
               value={adjustForm.note}
               onChange={(e) => setAdjustForm({ ...adjustForm, note: e.target.value })}
               placeholder="Supplier restock PO-402"

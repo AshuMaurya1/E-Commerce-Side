@@ -9,7 +9,8 @@ import { extractErrorMessage, formatCurrency, formatDate } from '../utils/format
 import { ProductCard } from '../components/ProductCard';
 import { PageSpinner } from '../components/Skeletons';
 import { ErrorState } from '../components/ErrorState';
-import { imagekitTransform, getImageFallback } from '../utils/image';
+import { imagekitTransform, imagekitSrcSet, getImageFallback } from '../utils/image';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
@@ -34,23 +35,25 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     async function load() {
       setLoading(true);
       setError('');
       setSelectedImage(0);
       setQuantity(1);
       try {
-        const prod = await catalogService.getProductDetail(slug);
+        const prod = await catalogService.getProductDetail(slug, { signal: controller.signal });
         if (!active) return;
         setProduct(prod);
         const [rel, rev] = await Promise.all([
-          catalogService.getRelatedProducts(prod.id),
-          catalogService.getProductReviews(prod.id, 0, 10),
+          catalogService.getRelatedProducts(prod.id, { signal: controller.signal }),
+          catalogService.getProductReviews(prod.id, 0, 10, { signal: controller.signal }),
         ]);
         if (!active) return;
         setRelated(rel || []);
         setReviews(rev || { items: [], totalElements: 0 });
       } catch (err) {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') return;
         if (active) setError(extractErrorMessage(err, 'Product not found'));
       } finally {
         if (active) setLoading(false);
@@ -59,8 +62,63 @@ export function ProductDetailPage() {
     load();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [slug]);
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://e-commerce-side-4l3j.vercel.app';
+  const primaryImg = product?.images?.[0]?.imageUrl;
+  usePageMeta({
+    title: product ? product.name : 'Product Details',
+    description: product?.shortDescription || product?.description?.slice(0, 155) || 'Shop product details on ShopSphere.',
+    canonicalPath: product ? `/products/${product.slug}` : `/products/${slug}`,
+    ogType: 'product',
+    ogImage: primaryImg ? imagekitTransform(primaryImg, 1200, 900) : undefined,
+    jsonLd: product
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            sku: product.sku,
+            description: product.shortDescription || product.description,
+            image: (product.images || []).map((img) => img.imageUrl).filter(Boolean),
+            brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'INR',
+              price: Number(product.effectivePrice),
+              availability: product.inStock
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+              url: `${origin}/products/${product.slug}`,
+            },
+            aggregateRating:
+              product.reviewCount > 0
+                ? {
+                    '@type': 'AggregateRating',
+                    ratingValue: Number(product.averageRating),
+                    reviewCount: product.reviewCount,
+                  }
+                : undefined,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: product.categoryName,
+                item: `${origin}/products?category=${encodeURIComponent(product.categorySlug)}`,
+              },
+              { '@type': 'ListItem', position: 3, name: product.name, item: `${origin}/products/${product.slug}` },
+            ],
+          },
+        ]
+      : undefined,
+  });
 
   if (loading) return <PageSpinner />;
   if (error || !product) {
@@ -167,12 +225,18 @@ export function ProductDetailPage() {
               {activeImage.imageUrl ? (
                 <img
                   src={imagekitTransform(activeImage.imageUrl, 1200, 900)}
+                  srcSet={imagekitSrcSet(activeImage.imageUrl, [600, 1200], 4 / 3)}
+                  sizes="(max-width: 1023px) 100vw, 50vw"
+                  width={1200}
+                  height={900}
+                  fetchPriority="high"
+                  decoding="async"
                   alt={activeImage.altText || product.name}
                   className="h-full w-full object-cover"
                   onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-400">
+                <div className="flex h-full w-full items-center justify-center text-sm text-zinc-600">
                   No product image
                 </div>
               )}
@@ -184,11 +248,13 @@ export function ProductDetailPage() {
                     key={img.id || idx}
                     type="button"
                     onClick={() => setSelectedImage(idx)}
+                    aria-label={`View image ${idx + 1} of ${product.name}`}
+                    aria-pressed={idx === selectedImage}
                     className={`h-20 w-24 shrink-0 overflow-hidden rounded-sm border ${
                       idx === selectedImage ? 'border-navy ring-1 ring-navy' : 'border-zinc-200 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <img src={imagekitTransform(img.imageUrl, 200, 200)} loading="lazy" onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }} alt={img.altText || product.name} className="h-full w-full object-cover" />
+                    <img src={imagekitTransform(img.imageUrl, 200, 200)} width={200} height={200} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.src = getImageFallback(product.name); }} alt={img.altText || product.name} className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -345,8 +411,9 @@ export function ProductDetailPage() {
                 <form onSubmit={handleSubmitReview} className="mt-6 rounded-sm border border-zinc-200 bg-warmwhite p-5 space-y-4">
                   <h3 className="text-sm font-semibold text-zinc-900">Write a Review</h3>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-700 mb-1">Rating</label>
+                    <label htmlFor="review-rating" className="block text-xs font-medium text-zinc-700 mb-1">Rating</label>
                     <select
+                      id="review-rating"
                       value={rating}
                       onChange={(e) => setRating(Number(e.target.value))}
                       className="w-full rounded-sm border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-navy focus:outline-none"
@@ -359,8 +426,9 @@ export function ProductDetailPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-700 mb-1">Title (optional)</label>
+                    <label htmlFor="review-title" className="block text-xs font-medium text-zinc-700 mb-1">Title (optional)</label>
                     <input
+                      id="review-title"
                       type="text"
                       maxLength={160}
                       value={reviewTitle}
@@ -370,8 +438,9 @@ export function ProductDetailPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-700 mb-1">Review</label>
+                    <label htmlFor="review-comment" className="block text-xs font-medium text-zinc-700 mb-1">Review</label>
                     <textarea
+                      id="review-comment"
                       required
                       minLength={5}
                       rows={3}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const NAV_ITEMS = [
   { to: '/superadmin', label: 'Admin Management', icon: UserCog, end: true },
@@ -18,9 +19,19 @@ const NAV_ITEMS = [
 ];
 
 export function SuperAdminLayout() {
+  usePageMeta({ title: 'SuperAdmin Console', noindex: true });
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
 
   const handleLogout = async () => {
     await logout();
@@ -42,13 +53,14 @@ export function SuperAdminLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="text-zinc-400 hover:text-white lg:hidden"
+            aria-label="Close sidebar"
+            className="text-zinc-300 hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="p-3 space-y-0.5">
+        <nav aria-label="SuperAdmin navigation" className="p-3 space-y-0.5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -99,12 +111,28 @@ export function SuperAdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-warmwhite">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden lg:block w-60 shrink-0">{navContent}</aside>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="SuperAdmin sidebar navigation"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
           <div className="w-64 shrink-0">{navContent}</div>
-          <div className="flex-1 bg-black/40" onClick={() => setSidebarOpen(false)} />
+          <button
+            type="button"
+            aria-label="Close sidebar overlay"
+            className="flex-1 bg-black/40"
+            onClick={() => setSidebarOpen(false)}
+          />
         </div>
       )}
 
@@ -114,13 +142,14 @@ export function SuperAdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-sm p-1.5 text-zinc-600 hover:bg-surface lg:hidden"
+              aria-expanded={sidebarOpen}
+              className="rounded-sm p-1.5 text-zinc-700 hover:bg-surface lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-              Platform Governance & RBAC
+            <span className="text-xs font-medium uppercase tracking-wider text-zinc-600">
+              Platform Governance &amp; RBAC
             </span>
           </div>
           <div className="text-right">
@@ -129,7 +158,7 @@ export function SuperAdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none">
           <Outlet />
         </main>
       </div>

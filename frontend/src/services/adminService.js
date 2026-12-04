@@ -1,4 +1,5 @@
 import { api } from './api';
+import { invalidateCategoriesCache } from './catalogService';
 
 export const adminService = {
   async getDashboard() {
@@ -72,18 +73,22 @@ export const adminService = {
   },
   async createCategory(payload) {
     const res = await api.post('/admin/categories', payload);
+    invalidateCategoriesCache();
     return res.data.data;
   },
   async updateCategory(id, payload) {
     const res = await api.put(`/admin/categories/${id}`, payload);
+    invalidateCategoriesCache();
     return res.data.data;
   },
   async toggleCategoryStatus(id, active) {
     const res = await api.patch(`/admin/categories/${id}/status`, { active });
+    invalidateCategoriesCache();
     return res.data.data;
   },
   async deleteCategory(id) {
     await api.delete(`/admin/categories/${id}`);
+    invalidateCategoriesCache();
   },
   async getLowStock() {
     const res = await api.get('/admin/inventory/low-stock');

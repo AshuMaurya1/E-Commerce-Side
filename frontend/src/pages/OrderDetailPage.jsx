@@ -7,11 +7,13 @@ import { extractErrorMessage, formatCurrency, formatDateTime } from '../utils/fo
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/OrderStatusBadge';
 import { PageSpinner } from '../components/Skeletons';
 import { ErrorState } from '../components/ErrorState';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const CANCELLABLE = new Set(['PENDING_PAYMENT', 'PLACED', 'CONFIRMED', 'PACKED']);
 
 export function OrderDetailPage() {
   const { orderNumber } = useParams();
+  usePageMeta({ title: `Order ${orderNumber}`, noindex: true });
   const toast = useToast();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);

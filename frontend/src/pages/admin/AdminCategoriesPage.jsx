@@ -200,6 +200,9 @@ export function AdminCategoriesPage() {
 
       {modalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="category-modal-title"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:items-center sm:p-4"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
         >
@@ -208,11 +211,11 @@ export function AdminCategoriesPage() {
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">
+              <h2 id="category-modal-title" className="text-base font-semibold text-navy">
                 {editing ? 'Edit Category' : 'New Category'}
               </h2>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                <X className="h-4 w-4 text-zinc-500" />
+              <button type="button" aria-label="Close modal" onClick={() => setModalOpen(false)}>
+                <X aria-hidden="true" className="h-4 w-4 text-zinc-600" />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3.5">

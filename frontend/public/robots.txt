@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /products
+Disallow: /admin
+Disallow: /superadmin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /orders
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://e-commerce-side-4l3j.vercel.app/sitemap.xml

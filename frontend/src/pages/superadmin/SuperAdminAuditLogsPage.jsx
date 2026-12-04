@@ -42,6 +42,7 @@ export function SuperAdminAuditLogsPage() {
           </p>
         </div>
         <select
+          aria-label="Filter audit logs by event type"
           value={actionType}
           onChange={(e) => {
             setPage(0);

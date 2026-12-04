@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -32,9 +33,19 @@ const NAV_ITEMS = [
 ];
 
 export function AdminLayout() {
+  usePageMeta({ title: 'Admin Console', noindex: true });
   const { user, isSuperAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
 
   const handleLogout = async () => {
     await logout();
@@ -56,13 +67,14 @@ export function AdminLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="text-zinc-400 hover:text-white lg:hidden"
+            aria-label="Close sidebar"
+            className="text-zinc-300 hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="p-3 space-y-0.5">
+        <nav aria-label="Admin navigation" className="p-3 space-y-0.5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -115,12 +127,25 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-warmwhite">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden lg:block w-60 shrink-0">{navContent}</aside>
 
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin sidebar navigation"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
           <div className="w-64 shrink-0">{navContent}</div>
-          <div
+          <button
+            type="button"
+            aria-label="Close sidebar overlay"
             className="flex-1 bg-black/40"
             onClick={() => setSidebarOpen(false)}
           />
@@ -133,22 +158,23 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-sm p-1.5 text-zinc-600 hover:bg-surface lg:hidden"
+              aria-expanded={sidebarOpen}
+              className="rounded-sm p-1.5 text-zinc-700 hover:bg-surface lg:hidden"
               aria-label="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-medium uppercase tracking-wider text-zinc-600">
               Operations Console
             </span>
           </div>
           <div className="text-right">
             <p className="text-sm font-medium text-zinc-900">{user?.fullName}</p>
-            <p className="text-xs text-zinc-500">{user?.email}</p>
+            <p className="text-xs text-zinc-600">{user?.email}</p>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto focus:outline-none">
           <Outlet />
         </main>
       </div>

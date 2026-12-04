@@ -114,6 +114,7 @@ export function AdminOrdersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order #, customer email, or recipient..."
+            aria-label="Search orders by number, email, or recipient"
             className="flex-1 rounded-sm border border-zinc-300 px-3 py-1.5 text-sm focus:border-navy focus:outline-none"
           />
           <button
@@ -127,6 +128,7 @@ export function AdminOrdersPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter orders by status"
           className="rounded-sm border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:border-navy focus:outline-none"
         >
           <option value="">All Statuses</option>
@@ -201,18 +203,26 @@ export function AdminOrdersPage() {
 
       {/* Order Detail Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="my-8 w-full max-w-2xl rounded-sm border border-zinc-200 bg-white p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedOrder(null); }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-detail-modal-title"
+            className="my-8 w-full max-w-2xl rounded-sm border border-zinc-200 bg-white p-6 space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <h2 className="text-lg font-semibold text-navy font-mono">{selectedOrder.orderNumber}</h2>
+                <h2 id="order-detail-modal-title" className="text-lg font-semibold text-navy font-mono">{selectedOrder.orderNumber}</h2>
                 <p className="text-xs text-zinc-500">
                   {selectedOrder.customerName} ({selectedOrder.customerEmail}) &middot;{' '}
                   {formatDateTime(selectedOrder.createdAt)}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedOrder(null)}>
-                <X className="h-5 w-5 text-zinc-500" />
+              <button type="button" onClick={() => setSelectedOrder(null)} aria-label="Close order details">
+                <X className="h-5 w-5 text-zinc-500" aria-hidden="true" />
               </button>
             </div>
 
@@ -254,6 +264,7 @@ export function AdminOrdersPage() {
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
+                    aria-label="Target order status"
                     value={targetStatus}
                     onChange={(e) => setTargetStatus(e.target.value)}
                     className="rounded-sm border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-navy focus:outline-none"
@@ -263,6 +274,7 @@ export function AdminOrdersPage() {
                     ))}
                   </select>
                   <input
+                    aria-label="Status change note"
                     placeholder="Status note (optional)"
                     value={statusNote}
                     onChange={(e) => setStatusNote(e.target.value)}

@@ -177,12 +177,15 @@ export function AdminCouponsPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-sm border border-zinc-200 bg-white p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="coupon-modal-title" className="w-full max-w-md rounded-sm border border-zinc-200 bg-white p-6">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">New Coupon</h2>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                <X className="h-4 w-4 text-zinc-500" />
+              <h2 id="coupon-modal-title" className="text-base font-semibold text-navy">New Coupon</h2>
+              <button type="button" onClick={() => setModalOpen(false)} aria-label="Close coupon dialog">
+                <X className="h-4 w-4 text-zinc-500" aria-hidden="true" />
               </button>
             </div>
             <form onSubmit={handleCreate} className="space-y-3.5">

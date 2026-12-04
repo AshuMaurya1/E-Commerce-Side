@@ -4,8 +4,15 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../utils/format';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function RegisterPage() {
+  usePageMeta({
+    title: 'Create Account',
+    description: 'Create your ShopSphere customer account.',
+    canonicalPath: '/register',
+    noindex: true,
+  });
   const { register } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
@@ -68,7 +75,7 @@ export function RegisterPage() {
         </p>
 
         {error && (
-          <div className="mt-4 rounded-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <div role="alert" className="mt-4 rounded-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
             {error}
           </div>
         )}
